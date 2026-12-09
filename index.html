@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense & Budget Visualizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title">
+        <span class="header-icon">💰</span>
+        <h1>Budget Visualizer</h1>
+      </div>
+      <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark/light mode" title="Toggle theme">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Balance Card -->
+    <section class="balance-card" aria-label="Total balance">
+      <p class="balance-label">Total Balance</p>
+      <p class="balance-amount" id="total-balance">Rp 0</p>
+      <div class="balance-meta">
+        <span class="meta-item income">
+          <span class="meta-label">Income</span>
+          <span id="total-income">Rp 0</span>
+        </span>
+        <span class="meta-divider"></span>
+        <span class="meta-item expense">
+          <span class="meta-label">Expenses</span>
+          <span id="total-expense">Rp 0</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Spending Limit Alert -->
+    <div id="limit-alert" class="limit-alert hidden" role="alert">
+      ⚠️ You've exceeded your monthly spending limit of <strong id="limit-display"></strong>!
+    </div>
+
+    <div class="main-grid">
+
+      <!-- Left Column -->
+      <div class="left-col">
+
+        <!-- Add Transaction Form -->
+        <section class="card" aria-labelledby="form-title">
+          <h2 id="form-title" class="card-title">Add Transaction</h2>
+          <form id="transaction-form" novalidate>
+            <div class="form-group">
+              <label for="item-name">Item Name</label>
+              <input type="text" id="item-name" placeholder="e.g. Lunch, Bus ticket" autocomplete="off" />
+              <span class="field-error" id="err-name"></span>
+            </div>
+            <div class="form-group">
+              <label for="amount">Amount (Rp)</label>
+              <input type="number" id="amount" placeholder="e.g. 25000" min="1" />
+              <span class="field-error" id="err-amount"></span>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="category">Category</label>
+                <select id="category">
+                  <option value="">— Select —</option>
+                  <option value="Food">🍔 Food</option>
+                  <option value="Transport">🚌 Transport</option>
+                  <option value="Fun">🎉 Fun</option>
+                  <option value="Custom" id="custom-option" class="hidden">✏️ Custom</option>
+                </select>
+                <span class="field-error" id="err-category"></span>
+              </div>
+              <div class="form-group flex-1">
+                <label for="type">Type</label>
+                <select id="type">
+                  <option value="expense">➖ Expense</option>
+                  <option value="income">➕ Income</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Custom category input (shown when "Custom" selected) -->
+            <div class="form-group hidden" id="custom-category-wrap">
+              <label for="custom-category">Custom Category Name</label>
+              <input type="text" id="custom-category" placeholder="Enter category name" autocomplete="off" />
+              <span class="field-error" id="err-custom"></span>
+            </div>
+
+            <button type="submit" class="btn-primary">Add Transaction</button>
+          </form>
+        </section>
+
+        <!-- Spending Limit Setting -->
+        <section class="card" aria-labelledby="limit-title">
+          <h2 id="limit-title" class="card-title">Spending Limit</h2>
+          <div class="limit-row">
+            <input type="number" id="spending-limit" placeholder="Set monthly limit (Rp)" min="1" />
+            <button id="set-limit-btn" class="btn-secondary">Set</button>
+            <button id="clear-limit-btn" class="btn-ghost">Clear</button>
+          </div>
+          <p class="limit-info" id="limit-info"></p>
+        </section>
+
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-col">
+
+        <!-- Chart -->
+        <section class="card chart-card" aria-labelledby="chart-title">
+          <h2 id="chart-title" class="card-title">Spending by Category</h2>
+          <div class="chart-wrap">
+            <canvas id="spending-chart" aria-label="Pie chart of spending by category" role="img"></canvas>
+            <p class="chart-empty hidden" id="chart-empty">No expense data yet.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Transaction List -->
+    <section class="card" aria-labelledby="list-title">
+      <div class="list-header">
+        <h2 id="list-title" class="card-title">Transactions</h2>
+        <div class="list-controls">
+          <label for="sort-select" class="sr-only">Sort by</label>
+          <select id="sort-select" class="sort-select" aria-label="Sort transactions">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="amount-desc">Amount ↓</option>
+            <option value="amount-asc">Amount ↑</option>
+            <option value="category-asc">Category A–Z</option>
+          </select>
+          <button id="clear-all-btn" class="btn-ghost btn-sm" title="Clear all transactions">🗑 Clear All</button>
+        </div>
+      </div>
+
+      <ul id="transaction-list" class="transaction-list" aria-live="polite">
+        <!-- populated by JS -->
+      </ul>
+      <p class="list-empty hidden" id="list-empty">No transactions yet. Add one above!</p>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Budget Visualizer &copy; 2026 &mdash; built with HTML, CSS &amp; Vanilla JS</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
